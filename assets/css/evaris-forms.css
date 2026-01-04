@@ -1,0 +1,239 @@
+/**
+ * Evaris Forms — Frontend Styles
+ *
+ * @package Evaris_Forms
+ */
+
+/* Form Wrapper */
+.evaris-form-wrapper {
+	max-width: 600px;
+	margin: 0 auto;
+}
+
+.evaris-form-title {
+	margin: 0 0 1.5rem;
+	font-size: 1.5rem;
+	font-weight: 600;
+}
+
+/* Form */
+.evaris-form {
+	display: flex;
+	flex-direction: column;
+	gap: 1rem;
+}
+
+/* Form Group */
+.evaris-form-group {
+	display: flex;
+	flex-direction: column;
+	gap: 0.5rem;
+}
+
+.evaris-form-group label {
+	font-weight: 500;
+	font-size: 0.9375rem;
+	color: #333;
+}
+
+.evaris-form-required {
+	color: #e84c3d;
+	margin-left: 0.25rem;
+}
+
+/* Inputs */
+.evaris-form input[type="text"],
+.evaris-form input[type="email"],
+.evaris-form input[type="tel"],
+.evaris-form textarea {
+	width: 100%;
+	padding: 0.875rem 1rem;
+	font-size: 1rem;
+	line-height: 1.5;
+	color: #333;
+	background-color: #fff;
+	border: 1px solid #e0e0e0;
+	border-radius: 8px;
+	transition: border-color 0.2s ease, box-shadow 0.2s ease;
+	font-family: inherit;
+}
+
+.evaris-form input[type="text"]:focus,
+.evaris-form input[type="email"]:focus,
+.evaris-form input[type="tel"]:focus,
+.evaris-form textarea:focus {
+	outline: none;
+	border-color: #e84c3d;
+	box-shadow: 0 0 0 3px rgba(232, 76, 61, 0.1);
+}
+
+.evaris-form input::placeholder,
+.evaris-form textarea::placeholder {
+	color: #999;
+}
+
+.evaris-form textarea {
+	resize: vertical;
+	min-height: 120px;
+}
+
+/* Submit Button */
+.evaris-form-submit {
+	margin-top: 0.5rem;
+}
+
+.evaris-form-button {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 0.5rem;
+	width: 100%;
+	padding: 1rem 2rem;
+	font-size: 1rem;
+	font-weight: 600;
+	color: #fff;
+	background-color: #e84c3d;
+	border: none;
+	border-radius: 8px;
+	cursor: pointer;
+	transition: background-color 0.2s ease, transform 0.1s ease;
+}
+
+.evaris-form-button:hover {
+	background-color: #d44637;
+}
+
+.evaris-form-button:active {
+	transform: scale(0.98);
+}
+
+.evaris-form-button:disabled {
+	opacity: 0.7;
+	cursor: not-allowed;
+}
+
+/* Spinner */
+.evaris-form-spinner {
+	display: none;
+	width: 18px;
+	height: 18px;
+	border: 2px solid rgba(255, 255, 255, 0.3);
+	border-top-color: #fff;
+	border-radius: 50%;
+	animation: evaris-spin 0.8s linear infinite;
+}
+
+.evaris-form.loading .evaris-form-button-text {
+	display: none;
+}
+
+.evaris-form.loading .evaris-form-spinner {
+	display: block;
+}
+
+@keyframes evaris-spin {
+	to {
+		transform: rotate(360deg);
+	}
+}
+
+/* Messages */
+.evaris-form-message {
+	padding: 1rem;
+	border-radius: 8px;
+	font-size: 0.9375rem;
+	text-align: center;
+}
+
+.evaris-form-message.success {
+	background-color: #d4edda;
+	color: #155724;
+	border: 1px solid #c3e6cb;
+}
+
+.evaris-form-message.error {
+	background-color: #f8d7da;
+	color: #721c24;
+	border: 1px solid #f5c6cb;
+}
+
+/* Compact Layout */
+.evaris-form-wrapper.evaris-form-compact .evaris-form {
+	gap: 0.75rem;
+}
+
+.evaris-form-wrapper.evaris-form-compact input,
+.evaris-form-wrapper.evaris-form-compact textarea {
+	padding: 0.75rem;
+}
+
+.evaris-form-wrapper.evaris-form-compact .evaris-form-button {
+	padding: 0.875rem 1.5rem;
+}
+
+/* Inline Layout */
+.evaris-form-wrapper.evaris-form-inline .evaris-form {
+	flex-direction: row;
+	flex-wrap: wrap;
+	gap: 0.75rem;
+}
+
+.evaris-form-wrapper.evaris-form-inline .evaris-form-group {
+	flex: 1;
+	min-width: 200px;
+}
+
+.evaris-form-wrapper.evaris-form-inline .evaris-form-submit {
+	margin-top: 0;
+}
+
+.evaris-form-wrapper.evaris-form-inline .evaris-form-button {
+	width: auto;
+}
+
+/* Dark Theme */
+.evaris-form-wrapper.evaris-form-dark {
+	background-color: #1a1a1a;
+	padding: 2rem;
+	border-radius: 12px;
+}
+
+.evaris-form-wrapper.evaris-form-dark .evaris-form-title {
+	color: #fff;
+}
+
+.evaris-form-wrapper.evaris-form-dark label {
+	color: #ccc;
+}
+
+.evaris-form-wrapper.evaris-form-dark input,
+.evaris-form-wrapper.evaris-form-dark textarea {
+	background-color: #2a2a2a;
+	border-color: #3a3a3a;
+	color: #fff;
+}
+
+.evaris-form-wrapper.evaris-form-dark input:focus,
+.evaris-form-wrapper.evaris-form-dark textarea:focus {
+	border-color: #e84c3d;
+}
+
+.evaris-form-wrapper.evaris-form-dark input::placeholder,
+.evaris-form-wrapper.evaris-form-dark textarea::placeholder {
+	color: #666;
+}
+
+/* Responsive */
+@media (max-width: 480px) {
+	.evaris-form-wrapper.evaris-form-inline .evaris-form {
+		flex-direction: column;
+	}
+
+	.evaris-form-wrapper.evaris-form-inline .evaris-form-group {
+		min-width: 100%;
+	}
+
+	.evaris-form-wrapper.evaris-form-inline .evaris-form-button {
+		width: 100%;
+	}
+}

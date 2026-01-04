@@ -1,0 +1,229 @@
+/**
+ * Evaris Forms — Admin Styles
+ *
+ * @package Evaris_Forms
+ */
+
+/* Settings Page */
+.evaris-forms-settings h1 {
+	display: flex;
+	align-items: center;
+	gap: 0.5rem;
+}
+
+.evaris-forms-logo {
+	font-size: 1.5rem;
+}
+
+.evaris-forms-header {
+	background: #fff;
+	padding: 1rem 1.5rem;
+	margin: 1rem 0;
+	border-radius: 8px;
+	box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+}
+
+.evaris-forms-header p {
+	margin: 0.5rem 0;
+}
+
+.evaris-forms-link {
+	text-decoration: none;
+}
+
+/* Container */
+.evaris-forms-container {
+	display: flex;
+	gap: 2rem;
+	margin-top: 1rem;
+}
+
+.evaris-forms-main {
+	flex: 1;
+	background: #fff;
+	padding: 1.5rem;
+	border-radius: 8px;
+	box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+}
+
+.evaris-forms-sidebar {
+	flex: 0 0 300px;
+}
+
+/* Boxes */
+.evaris-forms-box {
+	background: #fff;
+	padding: 1.25rem;
+	border-radius: 8px;
+	box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+	margin-bottom: 1rem;
+}
+
+.evaris-forms-box h3 {
+	margin: 0 0 1rem;
+	padding-bottom: 0.75rem;
+	border-bottom: 1px solid #eee;
+	font-size: 1rem;
+}
+
+.evaris-forms-box h4 {
+	margin: 1rem 0 0.5rem;
+	font-size: 0.875rem;
+}
+
+.evaris-forms-box p {
+	margin: 0.5rem 0;
+	font-size: 0.875rem;
+	color: #666;
+}
+
+.evaris-forms-box code {
+	display: block;
+	padding: 0.5rem 0.75rem;
+	background: #f5f5f5;
+	border-radius: 4px;
+	font-size: 0.8125rem;
+	margin: 0.5rem 0;
+}
+
+.evaris-forms-box ul {
+	margin: 0.5rem 0;
+	padding-left: 1.25rem;
+}
+
+.evaris-forms-box ul li {
+	margin: 0.25rem 0;
+	font-size: 0.875rem;
+}
+
+.evaris-forms-box ol {
+	margin: 0.5rem 0;
+	padding-left: 1.25rem;
+}
+
+.evaris-forms-box ol li {
+	margin: 0.5rem 0;
+	font-size: 0.875rem;
+	color: #666;
+}
+
+/* Promo */
+.evaris-forms-promo {
+	background: linear-gradient(135deg, #e84c3d 0%, #c0392b 100%);
+	color: #fff;
+}
+
+.evaris-forms-promo h3 {
+	color: #fff;
+	border-bottom-color: rgba(255, 255, 255, 0.2);
+}
+
+.evaris-forms-promo p {
+	color: rgba(255, 255, 255, 0.9);
+}
+
+.evaris-forms-promo .button {
+	background: #fff;
+	color: #e84c3d;
+	border: none;
+}
+
+.evaris-forms-promo .button:hover {
+	background: rgba(255, 255, 255, 0.9);
+	color: #c0392b;
+}
+
+/* Test Section */
+.evaris-forms-test-section {
+	margin-top: 2rem;
+	padding-top: 1.5rem;
+	border-top: 1px solid #eee;
+}
+
+.evaris-forms-test-section h3 {
+	margin: 0 0 0.5rem;
+}
+
+.evaris-forms-test-section p {
+	margin: 0 0 1rem;
+	color: #666;
+}
+
+#evaris-test-result {
+	margin-left: 1rem;
+}
+
+/* Submissions Page */
+.evaris-forms-submissions h1 {
+	display: flex;
+	align-items: center;
+	gap: 0.5rem;
+}
+
+.evaris-forms-count {
+	background: #e84c3d;
+	color: #fff;
+	padding: 0.25rem 0.75rem;
+	border-radius: 20px;
+	font-size: 0.875rem;
+	font-weight: normal;
+}
+
+.evaris-forms-empty {
+	background: #fff;
+	padding: 3rem;
+	text-align: center;
+	border-radius: 8px;
+	box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+	margin-top: 1rem;
+}
+
+.evaris-forms-empty p {
+	margin: 0;
+	color: #666;
+}
+
+/* Table */
+.evaris-forms-submissions .wp-list-table {
+	margin-top: 1rem;
+}
+
+.evaris-forms-submissions .column-id {
+	width: 60px;
+}
+
+.evaris-forms-submissions .column-date {
+	width: 130px;
+}
+
+.evaris-forms-submissions .column-name {
+	width: 150px;
+}
+
+.evaris-forms-submissions .column-email {
+	width: 200px;
+}
+
+.evaris-forms-submissions .column-phone {
+	width: 140px;
+}
+
+.evaris-forms-submissions .column-status {
+	width: 70px;
+	text-align: center;
+}
+
+.evaris-status {
+	font-size: 1.25rem;
+}
+
+/* Responsive */
+@media (max-width: 992px) {
+	.evaris-forms-container {
+		flex-direction: column;
+	}
+
+	.evaris-forms-sidebar {
+		flex: 1;
+	}
+}

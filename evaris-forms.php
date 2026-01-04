@@ -1,0 +1,271 @@
+<?php
+/**
+ * Plugin Name: Evaris Forms
+ * Plugin URI: https://evaris.ru/plugins/evaris-forms/
+ * Description: Простые формы с отправкой заявок в Telegram и на Email. Создано digital-агентством Evaris.
+ * Version: 1.0.0
+ * Requires at least: 5.8
+ * Requires PHP: 7.4
+ * Author: Evaris Digital Agency
+ * Author URI: https://evaris.ru/
+ * License: GPL v2 or later
+ * License URI: https://www.gnu.org/licenses/gpl-2.0.html
+ * Text Domain: evaris-forms
+ * Domain Path: /languages
+ */
+
+// Защита от прямого доступа
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+// Константы плагина
+define( 'EVARIS_FORMS_VERSION', '1.0.0' );
+define( 'EVARIS_FORMS_PATH', plugin_dir_path( __FILE__ ) );
+define( 'EVARIS_FORMS_URL', plugin_dir_url( __FILE__ ) );
+define( 'EVARIS_FORMS_BASENAME', plugin_basename( __FILE__ ) );
+
+/**
+ * Основной класс плагина
+ */
+class Evaris_Forms {
+
+	/**
+	 * Единственный экземпляр класса
+	 */
+	private static $instance = null;
+
+	/**
+	 * Получить экземпляр класса
+	 */
+	public static function get_instance() {
+		if ( null === self::$instance ) {
+			self::$instance = new self();
+		}
+		return self::$instance;
+	}
+
+	/**
+	 * Конструктор
+	 */
+	private function __construct() {
+		$this->load_dependencies();
+		$this->init_hooks();
+	}
+
+	/**
+	 * Загрузка зависимостей
+	 */
+	private function load_dependencies() {
+		require_once EVARIS_FORMS_PATH . 'includes/class-evaris-forms-settings.php';
+		require_once EVARIS_FORMS_PATH . 'includes/class-evaris-forms-telegram.php';
+		require_once EVARIS_FORMS_PATH . 'includes/class-evaris-forms-shortcode.php';
+		require_once EVARIS_FORMS_PATH . 'includes/class-evaris-forms-ajax.php';
+	}
+
+	/**
+	 * Инициализация хуков
+	 */
+	private function init_hooks() {
+		// Активация/деактивация
+		register_activation_hook( __FILE__, array( $this, 'activate' ) );
+		register_deactivation_hook( __FILE__, array( $this, 'deactivate' ) );
+
+		// Инициализация
+		add_action( 'init', array( $this, 'init' ) );
+		add_action( 'admin_init', array( $this, 'admin_init' ) );
+
+		// Подключение ресурсов
+		add_action( 'wp_enqueue_scripts', array( $this, 'enqueue_scripts' ) );
+		add_action( 'admin_enqueue_scripts', array( $this, 'admin_enqueue_scripts' ) );
+
+		// Меню админки
+		add_action( 'admin_menu', array( $this, 'admin_menu' ) );
+
+		// Ссылки на странице плагинов
+		add_filter( 'plugin_action_links_' . EVARIS_FORMS_BASENAME, array( $this, 'plugin_action_links' ) );
+	}
+
+	/**
+	 * Активация плагина
+	 */
+	public function activate() {
+		// Создаем таблицу для хранения заявок
+		global $wpdb;
+		$table_name = $wpdb->prefix . 'evaris_forms_submissions';
+		$charset_collate = $wpdb->get_charset_collate();
+
+		$sql = "CREATE TABLE $table_name (
+			id bigint(20) NOT NULL AUTO_INCREMENT,
+			form_id varchar(50) NOT NULL,
+			name varchar(255) DEFAULT '',
+			email varchar(255) DEFAULT '',
+			phone varchar(50) DEFAULT '',
+			message text,
+			extra_data longtext,
+			page_url varchar(500) DEFAULT '',
+			ip_address varchar(45) DEFAULT '',
+			user_agent varchar(500) DEFAULT '',
+			telegram_sent tinyint(1) DEFAULT 0,
+			email_sent tinyint(1) DEFAULT 0,
+			created_at datetime DEFAULT CURRENT_TIMESTAMP,
+			PRIMARY KEY (id)
+		) $charset_collate;";
+
+		require_once( ABSPATH . 'wp-admin/includes/upgrade.php' );
+		dbDelta( $sql );
+
+		// Настройки по умолчанию
+		$defaults = array(
+			'telegram_bot_token' => '',
+			'telegram_chat_id'   => '',
+			'email_to'           => get_option( 'admin_email' ),
+			'email_subject'      => __( 'New form submission', 'evaris-forms' ),
+			'success_message'    => __( 'Thank you! Your message has been sent.', 'evaris-forms' ),
+			'error_message'      => __( 'Something went wrong. Please try again.', 'evaris-forms' ),
+			'button_text'        => __( 'Send', 'evaris-forms' ),
+			'enable_telegram'    => false,
+			'enable_email'       => true,
+			'save_to_db'         => true,
+		);
+
+		foreach ( $defaults as $key => $value ) {
+			if ( false === get_option( 'evaris_forms_' . $key ) ) {
+				add_option( 'evaris_forms_' . $key, $value );
+			}
+		}
+
+		// Очистка rewrite rules
+		flush_rewrite_rules();
+	}
+
+	/**
+	 * Деактивация плагина
+	 */
+	public function deactivate() {
+		flush_rewrite_rules();
+	}
+
+	/**
+	 * Инициализация
+	 */
+	public function init() {
+		load_plugin_textdomain( 'evaris-forms', false, dirname( EVARIS_FORMS_BASENAME ) . '/languages' );
+	}
+
+	/**
+	 * Инициализация админки
+	 */
+	public function admin_init() {
+		// Регистрация настроек
+		Evaris_Forms_Settings::register_settings();
+	}
+
+	/**
+	 * Подключение скриптов и стилей на фронте
+	 */
+	public function enqueue_scripts() {
+		wp_enqueue_style(
+			'evaris-forms',
+			EVARIS_FORMS_URL . 'assets/css/evaris-forms.css',
+			array(),
+			EVARIS_FORMS_VERSION
+		);
+
+		wp_enqueue_script(
+			'evaris-forms',
+			EVARIS_FORMS_URL . 'assets/js/evaris-forms.js',
+			array( 'jquery' ),
+			EVARIS_FORMS_VERSION,
+			true
+		);
+
+		wp_localize_script( 'evaris-forms', 'evarisFormsAjax', array(
+			'ajaxurl' => admin_url( 'admin-ajax.php' ),
+			'nonce'   => wp_create_nonce( 'evaris_forms_nonce' ),
+			'loading' => __( 'Sending...', 'evaris-forms' ),
+		) );
+	}
+
+	/**
+	 * Подключение скриптов и стилей в админке
+	 */
+	public function admin_enqueue_scripts( $hook ) {
+		if ( 'toplevel_page_evaris-forms' !== $hook && 'evaris-forms_page_evaris-forms-submissions' !== $hook ) {
+			return;
+		}
+
+		wp_enqueue_style(
+			'evaris-forms-admin',
+			EVARIS_FORMS_URL . 'assets/css/evaris-forms-admin.css',
+			array(),
+			EVARIS_FORMS_VERSION
+		);
+	}
+
+	/**
+	 * Добавление меню в админку
+	 */
+	public function admin_menu() {
+		add_menu_page(
+			__( 'Evaris Forms', 'evaris-forms' ),
+			__( 'Evaris Forms', 'evaris-forms' ),
+			'manage_options',
+			'evaris-forms',
+			array( $this, 'render_settings_page' ),
+			'dashicons-email-alt',
+			30
+		);
+
+		add_submenu_page(
+			'evaris-forms',
+			__( 'Settings', 'evaris-forms' ),
+			__( 'Settings', 'evaris-forms' ),
+			'manage_options',
+			'evaris-forms',
+			array( $this, 'render_settings_page' )
+		);
+
+		add_submenu_page(
+			'evaris-forms',
+			__( 'Submissions', 'evaris-forms' ),
+			__( 'Submissions', 'evaris-forms' ),
+			'manage_options',
+			'evaris-forms-submissions',
+			array( $this, 'render_submissions_page' )
+		);
+	}
+
+	/**
+	 * Страница настроек
+	 */
+	public function render_settings_page() {
+		include EVARIS_FORMS_PATH . 'includes/views/settings-page.php';
+	}
+
+	/**
+	 * Страница заявок
+	 */
+	public function render_submissions_page() {
+		include EVARIS_FORMS_PATH . 'includes/views/submissions-page.php';
+	}
+
+	/**
+	 * Ссылки на странице плагинов
+	 */
+	public function plugin_action_links( $links ) {
+		$settings_link = '<a href="' . admin_url( 'admin.php?page=evaris-forms' ) . '">' . __( 'Settings', 'evaris-forms' ) . '</a>';
+		array_unshift( $links, $settings_link );
+		return $links;
+	}
+}
+
+/**
+ * Инициализация плагина
+ */
+function evaris_forms() {
+	return Evaris_Forms::get_instance();
+}
+
+// Запуск
+evaris_forms();
