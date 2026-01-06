@@ -124,7 +124,8 @@ class Evaris_Forms_Ajax {
 	private function format_email_message( $data ) {
 		$message = '<html><body style="font-family: Arial, sans-serif; line-height: 1.6; color: #333;">';
 		$message .= '<div style="max-width: 600px; margin: 0 auto; padding: 20px;">';
-		$message .= '<h2 style="color: #e84c3d; border-bottom: 2px solid #e84c3d; padding-bottom: 10px;">' . __( 'New form submission', 'evaris-forms' ) . '</h2>';
+		$primary_color = get_option( 'evaris_forms_primary_color', '#e84c3d' );
+		$message .= '<h2 style="color: ' . esc_attr( $primary_color ) . '; border-bottom: 2px solid ' . esc_attr( $primary_color ) . '; padding-bottom: 10px;">' . __( 'New form submission', 'evaris-forms' ) . '</h2>';
 		$message .= '<table style="width: 100%; border-collapse: collapse;">';
 
 		if ( ! empty( $data['name'] ) ) {

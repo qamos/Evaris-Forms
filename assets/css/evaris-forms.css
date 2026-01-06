@@ -37,7 +37,7 @@
 }
 
 .evaris-form-required {
-	color: #e84c3d;
+	color: var(--evaris-primary-color, #e84c3d);
 	margin-left: 0.25rem;
 }
 
@@ -63,8 +63,8 @@
 .evaris-form input[type="tel"]:focus,
 .evaris-form textarea:focus {
 	outline: none;
-	border-color: #e84c3d;
-	box-shadow: 0 0 0 3px rgba(232, 76, 61, 0.1);
+	border-color: var(--evaris-primary-color, #e84c3d);
+	box-shadow: 0 0 0 3px rgba(var(--evaris-primary-color-rgb, 232, 76, 61), 0.1);
 }
 
 .evaris-form input::placeholder,
@@ -92,7 +92,7 @@
 	font-size: 1rem;
 	font-weight: 600;
 	color: #fff;
-	background-color: #e84c3d;
+	background-color: var(--evaris-primary-color, #e84c3d);
 	border: none;
 	border-radius: 8px;
 	cursor: pointer;
@@ -100,7 +100,7 @@
 }
 
 .evaris-form-button:hover {
-	background-color: #d44637;
+	background-color: var(--evaris-primary-color-dark, #d44637);
 }
 
 .evaris-form-button:active {
@@ -215,7 +215,7 @@
 
 .evaris-form-wrapper.evaris-form-dark input:focus,
 .evaris-form-wrapper.evaris-form-dark textarea:focus {
-	border-color: #e84c3d;
+	border-color: var(--evaris-primary-color, #e84c3d);
 }
 
 .evaris-form-wrapper.evaris-form-dark input::placeholder,

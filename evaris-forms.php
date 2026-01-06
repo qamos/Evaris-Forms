@@ -1,7 +1,7 @@
 <?php
 /**
  * Plugin Name: Evaris Forms
- * Plugin URI: https://evaris.ru/plugins/evaris-forms/
+ * Plugin URI: https://evaris.ru/products/evaris-forms/
  * Description: Простые формы с отправкой заявок в Telegram и на Email. Создано digital-агентством Evaris.
  * Version: 1.0.0
  * Requires at least: 5.8
@@ -115,18 +115,19 @@ class Evaris_Forms {
 		require_once( ABSPATH . 'wp-admin/includes/upgrade.php' );
 		dbDelta( $sql );
 
-		// Настройки по умолчанию
+		// Настройки по умолчанию (русский язык)
 		$defaults = array(
 			'telegram_bot_token' => '',
 			'telegram_chat_id'   => '',
 			'email_to'           => get_option( 'admin_email' ),
-			'email_subject'      => __( 'New form submission', 'evaris-forms' ),
-			'success_message'    => __( 'Thank you! Your message has been sent.', 'evaris-forms' ),
-			'error_message'      => __( 'Something went wrong. Please try again.', 'evaris-forms' ),
-			'button_text'        => __( 'Send', 'evaris-forms' ),
+			'email_subject'      => 'Новая заявка с сайта',
+			'success_message'    => 'Спасибо! Ваше сообщение отправлено.',
+			'error_message'      => 'Произошла ошибка. Пожалуйста, попробуйте еще раз.',
+			'button_text'        => 'Отправить',
 			'enable_telegram'    => false,
 			'enable_email'       => true,
 			'save_to_db'         => true,
+			'primary_color'      => '#e84c3d',
 		);
 
 		foreach ( $defaults as $key => $value ) {
@@ -172,6 +173,21 @@ class Evaris_Forms {
 			EVARIS_FORMS_VERSION
 		);
 
+		// Добавляем кастомный цвет через inline стили
+		$primary_color = get_option( 'evaris_forms_primary_color', '#e84c3d' );
+		$primary_color_dark = $this->darken_color( $primary_color, 10 );
+		$primary_color_rgb = $this->hex_to_rgb( $primary_color );
+		
+		$custom_css = "
+			:root {
+				--evaris-primary-color: {$primary_color};
+				--evaris-primary-color-dark: {$primary_color_dark};
+				--evaris-primary-color-rgb: {$primary_color_rgb};
+			}
+		";
+		
+		wp_add_inline_style( 'evaris-forms', $custom_css );
+
 		wp_enqueue_script(
 			'evaris-forms',
 			EVARIS_FORMS_URL . 'assets/js/evaris-forms.js',
@@ -188,6 +204,38 @@ class Evaris_Forms {
 	}
 
 	/**
+	 * Затемнение цвета
+	 *
+	 * @param string $hex_color HEX цвет
+	 * @param int    $percent   Процент затемнения
+	 * @return string
+	 */
+	private function darken_color( $hex_color, $percent ) {
+		$hex_color = str_replace( '#', '', $hex_color );
+		$rgb = array_map( 'hexdec', str_split( $hex_color, 2 ) );
+		
+		foreach ( $rgb as &$color ) {
+			$color = max( 0, min( 255, $color - ( $color * $percent / 100 ) ) );
+		}
+		
+		return '#' . implode( '', array_map( function( $c ) {
+			return str_pad( dechex( round( $c ) ), 2, '0', STR_PAD_LEFT );
+		}, $rgb ) );
+	}
+
+	/**
+	 * Конвертация HEX в RGB
+	 *
+	 * @param string $hex_color HEX цвет
+	 * @return string
+	 */
+	private function hex_to_rgb( $hex_color ) {
+		$hex_color = str_replace( '#', '', $hex_color );
+		$rgb = array_map( 'hexdec', str_split( $hex_color, 2 ) );
+		return implode( ', ', $rgb );
+	}
+
+	/**
 	 * Подключение скриптов и стилей в админке
 	 */
 	public function admin_enqueue_scripts( $hook ) {
@@ -201,6 +249,19 @@ class Evaris_Forms {
 			array(),
 			EVARIS_FORMS_VERSION
 		);
+
+		// Добавляем кастомный цвет для админки
+		$primary_color = get_option( 'evaris_forms_primary_color', '#e84c3d' );
+		$primary_color_dark = $this->darken_color( $primary_color, 15 );
+		
+		$custom_css = "
+			:root {
+				--evaris-admin-primary-color: {$primary_color};
+				--evaris-admin-primary-color-dark: {$primary_color_dark};
+			}
+		";
+		
+		wp_add_inline_style( 'evaris-forms-admin', $custom_css );
 	}
 
 	/**

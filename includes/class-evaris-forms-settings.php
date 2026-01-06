@@ -39,6 +39,14 @@ class Evaris_Forms_Settings {
 			'evaris-forms'
 		);
 
+		// Настройки дизайна
+		add_settings_section(
+			'evaris_forms_design_section',
+			__( 'Design Settings', 'evaris-forms' ),
+			array( __CLASS__, 'design_section_callback' ),
+			'evaris-forms'
+		);
+
 		// Поля Telegram
 		register_setting( 'evaris_forms_settings', 'evaris_forms_enable_telegram' );
 		add_settings_field(
@@ -141,6 +149,17 @@ class Evaris_Forms_Settings {
 			'evaris_forms_general_section',
 			array( 'name' => 'evaris_forms_button_text', 'description' => __( 'Submit button text', 'evaris-forms' ) )
 		);
+
+		// Поля дизайна
+		register_setting( 'evaris_forms_settings', 'evaris_forms_primary_color', 'sanitize_hex_color' );
+		add_settings_field(
+			'evaris_forms_primary_color',
+			__( 'Primary Color', 'evaris-forms' ),
+			array( __CLASS__, 'color_field' ),
+			'evaris-forms',
+			'evaris_forms_design_section',
+			array( 'name' => 'evaris_forms_primary_color', 'description' => __( 'Main color for buttons and accents (default: #e84c3d)', 'evaris-forms' ) )
+		);
 	}
 
 	/**
@@ -162,6 +181,13 @@ class Evaris_Forms_Settings {
 	 */
 	public static function general_section_callback() {
 		echo '<p>' . esc_html__( 'General form settings and messages.', 'evaris-forms' ) . '</p>';
+	}
+
+	/**
+	 * Callback для секции дизайна
+	 */
+	public static function design_section_callback() {
+		echo '<p>' . esc_html__( 'Customize the appearance of your forms.', 'evaris-forms' ) . '</p>';
 	}
 
 	/**
@@ -191,6 +217,21 @@ class Evaris_Forms_Settings {
 		);
 		if ( ! empty( $args['description'] ) ) {
 			printf( '<span class="description">%s</span>', esc_html( $args['description'] ) );
+		}
+	}
+
+	/**
+	 * Поле выбора цвета
+	 */
+	public static function color_field( $args ) {
+		$value = get_option( $args['name'], '#e84c3d' );
+		printf(
+			'<input type="color" name="%s" value="%s" class="evaris-color-picker" />',
+			esc_attr( $args['name'] ),
+			esc_attr( $value )
+		);
+		if ( ! empty( $args['description'] ) ) {
+			printf( '<p class="description">%s</p>', esc_html( $args['description'] ) );
 		}
 	}
 }

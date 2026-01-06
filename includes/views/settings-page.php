@@ -19,8 +19,16 @@ if ( ! defined( 'ABSPATH' ) ) {
 	<div class="evaris-forms-header">
 		<p><?php esc_html_e( 'Configure form submissions to Telegram and Email.', 'evaris-forms' ); ?></p>
 		<p>
-			<a href="https://evaris.ru/plugins/evaris-forms/" target="_blank" class="evaris-forms-link">
-				<?php esc_html_e( 'Documentation', 'evaris-forms' ); ?>
+			<a href="https://evaris.ru/products/evaris-forms/" target="_blank" class="evaris-forms-link">
+				<?php esc_html_e( 'Plugin Page', 'evaris-forms' ); ?>
+			</a>
+			|
+			<a href="<?php echo esc_url( plugin_dir_url( dirname( dirname( __FILE__ ) ) ) . 'INSTRUCTION_RU.md' ); ?>" target="_blank" class="evaris-forms-link">
+				<?php esc_html_e( 'Instructions (RU)', 'evaris-forms' ); ?>
+			</a>
+			|
+			<a href="<?php echo esc_url( plugin_dir_url( dirname( dirname( __FILE__ ) ) ) . 'INSTRUCTION_EN.md' ); ?>" target="_blank" class="evaris-forms-link">
+				<?php esc_html_e( 'Instructions (EN)', 'evaris-forms' ); ?>
 			</a>
 			|
 			<a href="https://t.me/qamos" target="_blank" class="evaris-forms-link">
