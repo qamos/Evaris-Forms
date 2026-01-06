@@ -126,6 +126,7 @@ class Evaris_Forms {
 			'error_message'      => 'Произошла ошибка. Пожалуйста, попробуйте еще раз.',
 			'button_text'        => 'Отправить',
 			'show_labels'        => true,
+			'default_required_fields' => array( 'email' ),
 			'enable_telegram'    => false,
 			'enable_email'       => true,
 			'save_to_db'         => true,
@@ -290,7 +291,7 @@ class Evaris_Forms {
 	 * Подключение скриптов и стилей в админке
 	 */
 	public function admin_enqueue_scripts( $hook ) {
-		if ( 'toplevel_page_evaris-forms' !== $hook && 'evaris-forms_page_evaris-forms-submissions' !== $hook && 'evaris-forms_page_evaris-forms-instructions' !== $hook ) {
+		if ( 'toplevel_page_evaris-forms' !== $hook && 'evaris-forms_page_evaris-forms-submissions' !== $hook && 'evaris-forms_page_evaris-forms-instructions' !== $hook && 'evaris-forms_page_evaris-forms-templates' !== $hook ) {
 			return;
 		}
 
@@ -355,6 +356,15 @@ class Evaris_Forms {
 			'evaris-forms-instructions',
 			array( $this, 'render_instructions_page' )
 		);
+
+		add_submenu_page(
+			'evaris-forms',
+			__( 'Templates', 'evaris-forms' ),
+			__( 'Templates', 'evaris-forms' ),
+			'manage_options',
+			'evaris-forms-templates',
+			array( $this, 'render_templates_page' )
+		);
 	}
 
 	/**
@@ -376,6 +386,13 @@ class Evaris_Forms {
 	 */
 	public function render_instructions_page() {
 		include EVARIS_FORMS_PATH . 'includes/views/instructions-page.php';
+	}
+
+	/**
+	 * Страница шаблонов
+	 */
+	public function render_templates_page() {
+		include EVARIS_FORMS_PATH . 'includes/views/templates-page.php';
 	}
 
 	/**

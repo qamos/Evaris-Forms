@@ -160,6 +160,16 @@ class Evaris_Forms_Settings {
 			array( 'name' => 'evaris_forms_show_labels', 'description' => __( 'Show labels above input fields. If disabled, only placeholders will be shown.', 'evaris-forms' ) )
 		);
 
+		register_setting( 'evaris_forms_settings', 'evaris_forms_default_required_fields', array( __CLASS__, 'sanitize_required_fields' ) );
+		add_settings_field(
+			'evaris_forms_default_required_fields',
+			__( 'Default Required Fields', 'evaris-forms' ),
+			array( __CLASS__, 'required_fields_field' ),
+			'evaris-forms',
+			'evaris_forms_general_section',
+			array( 'name' => 'evaris_forms_default_required_fields', 'description' => __( 'Select which fields should be required by default. Can be overridden in shortcode.', 'evaris-forms' ) )
+		);
+
 		register_setting( 'evaris_forms_settings', 'evaris_forms_button_text', 'sanitize_text_field' );
 		add_settings_field(
 			'evaris_forms_button_text',
@@ -312,5 +322,53 @@ class Evaris_Forms_Settings {
 		if ( ! empty( $args['description'] ) ) {
 			printf( '<p class="description">%s</p>', esc_html( $args['description'] ) );
 		}
+	}
+
+	/**
+	 * Поле выбора обязательных полей
+	 */
+	public static function required_fields_field( $args ) {
+		$value = get_option( $args['name'], array( 'email' ) );
+		if ( ! is_array( $value ) ) {
+			$value = array();
+		}
+
+		$fields = array(
+			'name'    => __( 'Name', 'evaris-forms' ),
+			'email'   => __( 'Email', 'evaris-forms' ),
+			'phone'   => __( 'Phone', 'evaris-forms' ),
+			'message' => __( 'Message', 'evaris-forms' ),
+			'subject' => __( 'Subject', 'evaris-forms' ),
+			'company' => __( 'Company', 'evaris-forms' ),
+		);
+
+		echo '<div style="display: flex; flex-wrap: wrap; gap: 15px;">';
+		foreach ( $fields as $field => $label ) {
+			$checked = in_array( $field, $value ) ? 'checked' : '';
+			printf(
+				'<label style="display: flex; align-items: center; gap: 5px;"><input type="checkbox" name="%s[]" value="%s" %s /> %s</label>',
+				esc_attr( $args['name'] ),
+				esc_attr( $field ),
+				$checked,
+				esc_html( $label )
+			);
+		}
+		echo '</div>';
+
+		if ( ! empty( $args['description'] ) ) {
+			printf( '<p class="description">%s</p>', esc_html( $args['description'] ) );
+		}
+	}
+
+	/**
+	 * Санитизация обязательных полей
+	 */
+	public static function sanitize_required_fields( $input ) {
+		if ( ! is_array( $input ) ) {
+			return array();
+		}
+
+		$allowed_fields = array( 'name', 'email', 'phone', 'message', 'subject', 'company' );
+		return array_intersect( $input, $allowed_fields );
 	}
 }

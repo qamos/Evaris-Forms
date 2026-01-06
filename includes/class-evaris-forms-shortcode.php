@@ -29,15 +29,28 @@ class Evaris_Forms_Shortcode {
 		// Определяем значение show_labels по умолчанию
 		$default_show_labels = get_option( 'evaris_forms_show_labels', true );
 		
+		// Получаем обязательные поля по умолчанию
+		$default_required = get_option( 'evaris_forms_default_required_fields', array( 'email' ) );
+		$default_required_str = is_array( $default_required ) ? implode( ',', $default_required ) : 'email';
+
 		$atts = shortcode_atts( array(
 			'id'          => 'evaris-form-' . uniqid(),
 			'title'       => get_option( 'evaris_forms_form_title', '' ),
 			'fields'      => 'name,email,phone,message',
-			'required'    => 'email',
+			'required'    => $default_required_str,
 			'button_text' => get_option( 'evaris_forms_button_text', __( 'Send', 'evaris-forms' ) ),
 			'class'       => '',
 			'show_labels' => $default_show_labels ? '1' : '0',
+			'template'   => '',
 		), $atts, 'evaris_form' );
+
+		// Если указан шаблон, загружаем его настройки
+		if ( ! empty( $atts['template'] ) ) {
+			$template = $this->get_form_template( $atts['template'] );
+			if ( $template ) {
+				$atts = array_merge( $atts, $template );
+			}
+		}
 
 		// Обработка show_labels из шорткода (может быть '1', '0', 'true', 'false', true, false)
 		if ( isset( $atts['show_labels'] ) ) {
@@ -90,20 +103,38 @@ class Evaris_Forms_Shortcode {
 	 */
 	public function render_contact_form( $atts ) {
 		$default_title = get_option( 'evaris_forms_form_title', __( 'Contact us', 'evaris-forms' ) );
+		$default_required = get_option( 'evaris_forms_default_required_fields', array( 'email' ) );
+		$default_required_str = is_array( $default_required ) ? implode( ',', $default_required ) : 'email';
+		
 		$atts = shortcode_atts( array(
 			'title'       => $default_title,
 			'button_text' => get_option( 'evaris_forms_button_text', __( 'Send message', 'evaris-forms' ) ),
 			'class'       => '',
+			'required'    => $default_required_str,
 		), $atts, 'evaris_contact_form' );
 
 		return $this->render_form( array(
 			'id'          => 'evaris-contact-form',
 			'title'       => $atts['title'],
 			'fields'      => 'name,email,phone,message',
-			'required'    => 'name,email',
+			'required'    => ! empty( $atts['required'] ) ? $atts['required'] : 'name,email',
 			'button_text' => $atts['button_text'],
 			'class'       => 'evaris-contact-form ' . $atts['class'],
 		) );
+	}
+
+	/**
+	 * Получить шаблон формы
+	 *
+	 * @param string $template_name Имя шаблона
+	 * @return array|false
+	 */
+	private function get_form_template( $template_name ) {
+		$templates = get_option( 'evaris_forms_templates', array() );
+		if ( isset( $templates[ $template_name ] ) ) {
+			return $templates[ $template_name ];
+		}
+		return false;
 	}
 
 	/**
