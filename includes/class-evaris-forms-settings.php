@@ -140,6 +140,26 @@ class Evaris_Forms_Settings {
 			array( 'name' => 'evaris_forms_error_message', 'description' => __( 'Message shown when submission fails', 'evaris-forms' ) )
 		);
 
+		register_setting( 'evaris_forms_settings', 'evaris_forms_form_title', 'sanitize_text_field' );
+		add_settings_field(
+			'evaris_forms_form_title',
+			__( 'Form Title', 'evaris-forms' ),
+			array( __CLASS__, 'text_field' ),
+			'evaris-forms',
+			'evaris_forms_general_section',
+			array( 'name' => 'evaris_forms_form_title', 'description' => __( 'Default title for contact forms (can be overridden in shortcode)', 'evaris-forms' ) )
+		);
+
+		register_setting( 'evaris_forms_settings', 'evaris_forms_show_labels' );
+		add_settings_field(
+			'evaris_forms_show_labels',
+			__( 'Show Field Labels', 'evaris-forms' ),
+			array( __CLASS__, 'checkbox_field' ),
+			'evaris-forms',
+			'evaris_forms_general_section',
+			array( 'name' => 'evaris_forms_show_labels', 'description' => __( 'Show labels above input fields. If disabled, only placeholders will be shown.', 'evaris-forms' ) )
+		);
+
 		register_setting( 'evaris_forms_settings', 'evaris_forms_button_text', 'sanitize_text_field' );
 		add_settings_field(
 			'evaris_forms_button_text',
@@ -160,6 +180,58 @@ class Evaris_Forms_Settings {
 			'evaris_forms_design_section',
 			array( 'name' => 'evaris_forms_primary_color', 'description' => __( 'Main color for buttons and accents (default: #e84c3d)', 'evaris-forms' ) )
 		);
+
+		// Настройки полей
+		add_settings_section(
+			'evaris_forms_fields_section',
+			__( 'Field Labels & Placeholders', 'evaris-forms' ),
+			array( __CLASS__, 'fields_section_callback' ),
+			'evaris-forms'
+		);
+
+		// Labels для полей
+		$field_labels = array(
+			'name'    => __( 'Name', 'evaris-forms' ),
+			'email'   => __( 'Email', 'evaris-forms' ),
+			'phone'   => __( 'Phone', 'evaris-forms' ),
+			'message' => __( 'Message', 'evaris-forms' ),
+			'subject' => __( 'Subject', 'evaris-forms' ),
+			'company' => __( 'Company', 'evaris-forms' ),
+		);
+
+		foreach ( $field_labels as $field => $default_label ) {
+			register_setting( 'evaris_forms_settings', 'evaris_forms_label_' . $field, 'sanitize_text_field' );
+			add_settings_field(
+				'evaris_forms_label_' . $field,
+				sprintf( __( '%s Label', 'evaris-forms' ), $default_label ),
+				array( __CLASS__, 'text_field' ),
+				'evaris-forms',
+				'evaris_forms_fields_section',
+				array( 'name' => 'evaris_forms_label_' . $field, 'description' => sprintf( __( 'Label text for %s field', 'evaris-forms' ), strtolower( $default_label ) ) )
+			);
+		}
+
+		// Placeholders для полей
+		$field_placeholders = array(
+			'name'    => __( 'Your name', 'evaris-forms' ),
+			'email'   => __( 'your@email.com', 'evaris-forms' ),
+			'phone'   => __( '+7 (999) 123-45-67', 'evaris-forms' ),
+			'message' => __( 'Your message...', 'evaris-forms' ),
+			'subject' => __( 'Subject', 'evaris-forms' ),
+			'company' => __( 'Company name', 'evaris-forms' ),
+		);
+
+		foreach ( $field_placeholders as $field => $default_placeholder ) {
+			register_setting( 'evaris_forms_settings', 'evaris_forms_placeholder_' . $field, 'sanitize_text_field' );
+			add_settings_field(
+				'evaris_forms_placeholder_' . $field,
+				sprintf( __( '%s Placeholder', 'evaris-forms' ), $field_labels[ $field ] ),
+				array( __CLASS__, 'text_field' ),
+				'evaris-forms',
+				'evaris_forms_fields_section',
+				array( 'name' => 'evaris_forms_placeholder_' . $field, 'description' => sprintf( __( 'Placeholder text for %s field', 'evaris-forms' ), strtolower( $field_labels[ $field ] ) ) )
+			);
+		}
 	}
 
 	/**
@@ -188,6 +260,13 @@ class Evaris_Forms_Settings {
 	 */
 	public static function design_section_callback() {
 		echo '<p>' . esc_html__( 'Customize the appearance of your forms.', 'evaris-forms' ) . '</p>';
+	}
+
+	/**
+	 * Callback для секции полей
+	 */
+	public static function fields_section_callback() {
+		echo '<p>' . esc_html__( 'Customize field labels and placeholder texts. Leave empty to use default values.', 'evaris-forms' ) . '</p>';
 	}
 
 	/**

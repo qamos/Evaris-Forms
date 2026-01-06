@@ -26,14 +26,28 @@ class Evaris_Forms_Shortcode {
 	 * @return string
 	 */
 	public function render_form( $atts ) {
+		// Определяем значение show_labels по умолчанию
+		$default_show_labels = get_option( 'evaris_forms_show_labels', true );
+		
 		$atts = shortcode_atts( array(
 			'id'          => 'evaris-form-' . uniqid(),
-			'title'       => '',
+			'title'       => get_option( 'evaris_forms_form_title', '' ),
 			'fields'      => 'name,email,phone,message',
 			'required'    => 'email',
 			'button_text' => get_option( 'evaris_forms_button_text', __( 'Send', 'evaris-forms' ) ),
 			'class'       => '',
+			'show_labels' => $default_show_labels ? '1' : '0',
 		), $atts, 'evaris_form' );
+
+		// Обработка show_labels из шорткода (может быть '1', '0', 'true', 'false', true, false)
+		if ( isset( $atts['show_labels'] ) ) {
+			$atts['show_labels'] = filter_var( $atts['show_labels'], FILTER_VALIDATE_BOOLEAN, FILTER_NULL_ON_FAILURE );
+			if ( $atts['show_labels'] === null ) {
+				$atts['show_labels'] = $default_show_labels;
+			}
+		} else {
+			$atts['show_labels'] = $default_show_labels;
+		}
 
 		$fields   = array_map( 'trim', explode( ',', $atts['fields'] ) );
 		$required = array_map( 'trim', explode( ',', $atts['required'] ) );
@@ -51,7 +65,7 @@ class Evaris_Forms_Shortcode {
 				<input type="hidden" name="page_url" value="<?php echo esc_url( get_permalink() ); ?>">
 
 				<?php foreach ( $fields as $field ) : ?>
-					<?php $this->render_field( $field, in_array( $field, $required ) ); ?>
+					<?php $this->render_field( $field, in_array( $field, $required ), $atts['show_labels'] ); ?>
 				<?php endforeach; ?>
 
 				<div class="evaris-form-group evaris-form-submit">
@@ -75,8 +89,9 @@ class Evaris_Forms_Shortcode {
 	 * @return string
 	 */
 	public function render_contact_form( $atts ) {
+		$default_title = get_option( 'evaris_forms_form_title', __( 'Contact us', 'evaris-forms' ) );
 		$atts = shortcode_atts( array(
-			'title'       => __( 'Contact us', 'evaris-forms' ),
+			'title'       => $default_title,
 			'button_text' => get_option( 'evaris_forms_button_text', __( 'Send message', 'evaris-forms' ) ),
 			'class'       => '',
 		), $atts, 'evaris_contact_form' );
@@ -94,19 +109,48 @@ class Evaris_Forms_Shortcode {
 	/**
 	 * Рендер поля формы
 	 *
-	 * @param string $field    Название поля
-	 * @param bool   $required Обязательное поле
+	 * @param string $field       Название поля
+	 * @param bool   $required    Обязательное поле
+	 * @param bool   $show_labels Показывать ли labels
 	 */
-	private function render_field( $field, $required = false ) {
+	private function render_field( $field, $required = false, $show_labels = true ) {
 		$required_attr = $required ? 'required' : '';
 		$required_mark = $required ? '<span class="evaris-form-required">*</span>' : '';
+
+		// Получаем настройки для поля
+		$label = get_option( 'evaris_forms_label_' . $field, '' );
+		$placeholder = get_option( 'evaris_forms_placeholder_' . $field, '' );
+
+		// Значения по умолчанию, если не заданы в настройках
+		$default_labels = array(
+			'name'    => __( 'Name', 'evaris-forms' ),
+			'email'   => __( 'Email', 'evaris-forms' ),
+			'phone'   => __( 'Phone', 'evaris-forms' ),
+			'message' => __( 'Message', 'evaris-forms' ),
+			'subject' => __( 'Subject', 'evaris-forms' ),
+			'company' => __( 'Company', 'evaris-forms' ),
+		);
+
+		$default_placeholders = array(
+			'name'    => __( 'Your name', 'evaris-forms' ),
+			'email'   => __( 'your@email.com', 'evaris-forms' ),
+			'phone'   => __( '+7 (999) 123-45-67', 'evaris-forms' ),
+			'message' => __( 'Your message...', 'evaris-forms' ),
+			'subject' => __( 'Subject', 'evaris-forms' ),
+			'company' => __( 'Company name', 'evaris-forms' ),
+		);
+
+		$field_label = ! empty( $label ) ? $label : $default_labels[ $field ];
+		$field_placeholder = ! empty( $placeholder ) ? $placeholder : $default_placeholders[ $field ];
 
 		switch ( $field ) {
 			case 'name':
 				?>
 				<div class="evaris-form-group">
-					<label for="evaris-name"><?php esc_html_e( 'Name', 'evaris-forms' ); ?> <?php echo $required_mark; ?></label>
-					<input type="text" id="evaris-name" name="name" placeholder="<?php esc_attr_e( 'Your name', 'evaris-forms' ); ?>" <?php echo $required_attr; ?>>
+					<?php if ( $show_labels ) : ?>
+						<label for="evaris-name"><?php echo esc_html( $field_label ); ?> <?php echo $required_mark; ?></label>
+					<?php endif; ?>
+					<input type="text" id="evaris-name" name="name" placeholder="<?php echo esc_attr( $field_placeholder ); ?>" <?php echo $required_attr; ?>>
 				</div>
 				<?php
 				break;
@@ -114,8 +158,10 @@ class Evaris_Forms_Shortcode {
 			case 'email':
 				?>
 				<div class="evaris-form-group">
-					<label for="evaris-email"><?php esc_html_e( 'Email', 'evaris-forms' ); ?> <?php echo $required_mark; ?></label>
-					<input type="email" id="evaris-email" name="email" placeholder="<?php esc_attr_e( 'your@email.com', 'evaris-forms' ); ?>" <?php echo $required_attr; ?>>
+					<?php if ( $show_labels ) : ?>
+						<label for="evaris-email"><?php echo esc_html( $field_label ); ?> <?php echo $required_mark; ?></label>
+					<?php endif; ?>
+					<input type="email" id="evaris-email" name="email" placeholder="<?php echo esc_attr( $field_placeholder ); ?>" <?php echo $required_attr; ?>>
 				</div>
 				<?php
 				break;
@@ -123,8 +169,10 @@ class Evaris_Forms_Shortcode {
 			case 'phone':
 				?>
 				<div class="evaris-form-group">
-					<label for="evaris-phone"><?php esc_html_e( 'Phone', 'evaris-forms' ); ?> <?php echo $required_mark; ?></label>
-					<input type="tel" id="evaris-phone" name="phone" placeholder="<?php esc_attr_e( '+7 (999) 123-45-67', 'evaris-forms' ); ?>" <?php echo $required_attr; ?>>
+					<?php if ( $show_labels ) : ?>
+						<label for="evaris-phone"><?php echo esc_html( $field_label ); ?> <?php echo $required_mark; ?></label>
+					<?php endif; ?>
+					<input type="tel" id="evaris-phone" name="phone" placeholder="<?php echo esc_attr( $field_placeholder ); ?>" <?php echo $required_attr; ?>>
 				</div>
 				<?php
 				break;
@@ -132,8 +180,10 @@ class Evaris_Forms_Shortcode {
 			case 'message':
 				?>
 				<div class="evaris-form-group">
-					<label for="evaris-message"><?php esc_html_e( 'Message', 'evaris-forms' ); ?> <?php echo $required_mark; ?></label>
-					<textarea id="evaris-message" name="message" rows="4" placeholder="<?php esc_attr_e( 'Your message...', 'evaris-forms' ); ?>" <?php echo $required_attr; ?>></textarea>
+					<?php if ( $show_labels ) : ?>
+						<label for="evaris-message"><?php echo esc_html( $field_label ); ?> <?php echo $required_mark; ?></label>
+					<?php endif; ?>
+					<textarea id="evaris-message" name="message" rows="4" placeholder="<?php echo esc_attr( $field_placeholder ); ?>" <?php echo $required_attr; ?>></textarea>
 				</div>
 				<?php
 				break;
@@ -141,8 +191,10 @@ class Evaris_Forms_Shortcode {
 			case 'subject':
 				?>
 				<div class="evaris-form-group">
-					<label for="evaris-subject"><?php esc_html_e( 'Subject', 'evaris-forms' ); ?> <?php echo $required_mark; ?></label>
-					<input type="text" id="evaris-subject" name="subject" placeholder="<?php esc_attr_e( 'Subject', 'evaris-forms' ); ?>" <?php echo $required_attr; ?>>
+					<?php if ( $show_labels ) : ?>
+						<label for="evaris-subject"><?php echo esc_html( $field_label ); ?> <?php echo $required_mark; ?></label>
+					<?php endif; ?>
+					<input type="text" id="evaris-subject" name="subject" placeholder="<?php echo esc_attr( $field_placeholder ); ?>" <?php echo $required_attr; ?>>
 				</div>
 				<?php
 				break;
@@ -150,8 +202,10 @@ class Evaris_Forms_Shortcode {
 			case 'company':
 				?>
 				<div class="evaris-form-group">
-					<label for="evaris-company"><?php esc_html_e( 'Company', 'evaris-forms' ); ?> <?php echo $required_mark; ?></label>
-					<input type="text" id="evaris-company" name="company" placeholder="<?php esc_attr_e( 'Company name', 'evaris-forms' ); ?>" <?php echo $required_attr; ?>>
+					<?php if ( $show_labels ) : ?>
+						<label for="evaris-company"><?php echo esc_html( $field_label ); ?> <?php echo $required_mark; ?></label>
+					<?php endif; ?>
+					<input type="text" id="evaris-company" name="company" placeholder="<?php echo esc_attr( $field_placeholder ); ?>" <?php echo $required_attr; ?>>
 				</div>
 				<?php
 				break;

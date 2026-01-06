@@ -121,13 +121,29 @@ class Evaris_Forms {
 			'telegram_chat_id'   => '',
 			'email_to'           => get_option( 'admin_email' ),
 			'email_subject'      => 'Новая заявка с сайта',
+			'form_title'         => 'Свяжитесь с нами',
 			'success_message'    => 'Спасибо! Ваше сообщение отправлено.',
 			'error_message'      => 'Произошла ошибка. Пожалуйста, попробуйте еще раз.',
 			'button_text'        => 'Отправить',
+			'show_labels'        => true,
 			'enable_telegram'    => false,
 			'enable_email'       => true,
 			'save_to_db'         => true,
 			'primary_color'      => '#e84c3d',
+			// Labels
+			'label_name'         => 'Имя',
+			'label_email'        => 'Email',
+			'label_phone'        => 'Телефон',
+			'label_message'      => 'Сообщение',
+			'label_subject'      => 'Тема',
+			'label_company'      => 'Компания',
+			// Placeholders
+			'placeholder_name'   => 'Ваше имя',
+			'placeholder_email'  => 'your@email.com',
+			'placeholder_phone'  => '+7 (999) 123-45-67',
+			'placeholder_message' => 'Ваше сообщение...',
+			'placeholder_subject' => 'Тема сообщения',
+			'placeholder_company' => 'Название компании',
 		);
 
 		foreach ( $defaults as $key => $value ) {
