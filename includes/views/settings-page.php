@@ -23,12 +23,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 				<?php esc_html_e( 'Plugin Page', 'evaris-forms' ); ?>
 			</a>
 			|
-			<a href="<?php echo esc_url( plugin_dir_url( dirname( dirname( __FILE__ ) ) ) . 'INSTRUCTION_RU.md' ); ?>" target="_blank" class="evaris-forms-link">
-				<?php esc_html_e( 'Instructions (RU)', 'evaris-forms' ); ?>
-			</a>
-			|
-			<a href="<?php echo esc_url( plugin_dir_url( dirname( dirname( __FILE__ ) ) ) . 'INSTRUCTION_EN.md' ); ?>" target="_blank" class="evaris-forms-link">
-				<?php esc_html_e( 'Instructions (EN)', 'evaris-forms' ); ?>
+			<a href="<?php echo esc_url( admin_url( 'admin.php?page=evaris-forms-instructions' ) ); ?>" class="evaris-forms-link">
+				<?php esc_html_e( 'Instructions', 'evaris-forms' ); ?>
 			</a>
 			|
 			<a href="https://t.me/qamos" target="_blank" class="evaris-forms-link">

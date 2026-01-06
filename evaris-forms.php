@@ -175,14 +175,37 @@ class Evaris_Forms {
 
 		// Добавляем кастомный цвет через inline стили
 		$primary_color = get_option( 'evaris_forms_primary_color', '#e84c3d' );
+		if ( empty( $primary_color ) ) {
+			$primary_color = '#e84c3d';
+		}
 		$primary_color_dark = $this->darken_color( $primary_color, 10 );
 		$primary_color_rgb = $this->hex_to_rgb( $primary_color );
 		
 		$custom_css = "
-			:root {
-				--evaris-primary-color: {$primary_color};
-				--evaris-primary-color-dark: {$primary_color_dark};
-				--evaris-primary-color-rgb: {$primary_color_rgb};
+			.evaris-form-wrapper {
+				--evaris-primary-color: {$primary_color} !important;
+				--evaris-primary-color-dark: {$primary_color_dark} !important;
+				--evaris-primary-color-rgb: {$primary_color_rgb} !important;
+			}
+			.evaris-form-button {
+				background-color: {$primary_color} !important;
+			}
+			.evaris-form-button:hover {
+				background-color: {$primary_color_dark} !important;
+			}
+			.evaris-form-required {
+				color: {$primary_color} !important;
+			}
+			.evaris-form input[type=\"text\"]:focus,
+			.evaris-form input[type=\"email\"]:focus,
+			.evaris-form input[type=\"tel\"]:focus,
+			.evaris-form textarea:focus {
+				border-color: {$primary_color} !important;
+				box-shadow: 0 0 0 3px rgba({$primary_color_rgb}, 0.1) !important;
+			}
+			.evaris-form-wrapper.evaris-form-dark input:focus,
+			.evaris-form-wrapper.evaris-form-dark textarea:focus {
+				border-color: {$primary_color} !important;
 			}
 		";
 		
@@ -212,14 +235,20 @@ class Evaris_Forms {
 	 */
 	private function darken_color( $hex_color, $percent ) {
 		$hex_color = str_replace( '#', '', $hex_color );
+		
+		// Обработка короткого формата (#fff -> #ffffff)
+		if ( strlen( $hex_color ) === 3 ) {
+			$hex_color = $hex_color[0] . $hex_color[0] . $hex_color[1] . $hex_color[1] . $hex_color[2] . $hex_color[2];
+		}
+		
 		$rgb = array_map( 'hexdec', str_split( $hex_color, 2 ) );
 		
 		foreach ( $rgb as &$color ) {
-			$color = max( 0, min( 255, $color - ( $color * $percent / 100 ) ) );
+			$color = max( 0, min( 255, round( $color - ( $color * $percent / 100 ) ) ) );
 		}
 		
 		return '#' . implode( '', array_map( function( $c ) {
-			return str_pad( dechex( round( $c ) ), 2, '0', STR_PAD_LEFT );
+			return str_pad( dechex( $c ), 2, '0', STR_PAD_LEFT );
 		}, $rgb ) );
 	}
 
@@ -231,6 +260,12 @@ class Evaris_Forms {
 	 */
 	private function hex_to_rgb( $hex_color ) {
 		$hex_color = str_replace( '#', '', $hex_color );
+		
+		// Обработка короткого формата (#fff -> #ffffff)
+		if ( strlen( $hex_color ) === 3 ) {
+			$hex_color = $hex_color[0] . $hex_color[0] . $hex_color[1] . $hex_color[1] . $hex_color[2] . $hex_color[2];
+		}
+		
 		$rgb = array_map( 'hexdec', str_split( $hex_color, 2 ) );
 		return implode( ', ', $rgb );
 	}
@@ -239,7 +274,7 @@ class Evaris_Forms {
 	 * Подключение скриптов и стилей в админке
 	 */
 	public function admin_enqueue_scripts( $hook ) {
-		if ( 'toplevel_page_evaris-forms' !== $hook && 'evaris-forms_page_evaris-forms-submissions' !== $hook ) {
+		if ( 'toplevel_page_evaris-forms' !== $hook && 'evaris-forms_page_evaris-forms-submissions' !== $hook && 'evaris-forms_page_evaris-forms-instructions' !== $hook ) {
 			return;
 		}
 
@@ -295,6 +330,15 @@ class Evaris_Forms {
 			'evaris-forms-submissions',
 			array( $this, 'render_submissions_page' )
 		);
+
+		add_submenu_page(
+			'evaris-forms',
+			__( 'Instructions', 'evaris-forms' ),
+			__( 'Instructions', 'evaris-forms' ),
+			'manage_options',
+			'evaris-forms-instructions',
+			array( $this, 'render_instructions_page' )
+		);
 	}
 
 	/**
@@ -309,6 +353,13 @@ class Evaris_Forms {
 	 */
 	public function render_submissions_page() {
 		include EVARIS_FORMS_PATH . 'includes/views/submissions-page.php';
+	}
+
+	/**
+	 * Страница инструкций
+	 */
+	public function render_instructions_page() {
+		include EVARIS_FORMS_PATH . 'includes/views/instructions-page.php';
 	}
 
 	/**
